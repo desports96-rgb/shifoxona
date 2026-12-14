@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bemorlar reestri</title>
+<style>
+:root{
+  --bg:#EDF2F3; --panel:#FFFFFF; --ink:#15303A; --muted:#5B7078; --line:#D6DFE2;
+  --teal:#0E6B73; --teal-soft:#DCEEEF; --on-teal:#FFFFFF;
+  --red:#B3392F; --red-soft:#F8E3E0;
+  --amber:#8A5700; --amber-soft:#F8EBD0;
+  --blue:#2F5FA3; --blue-soft:#E1EAF6;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0F1A1E; --panel:#16252B; --ink:#E4EEF0; --muted:#92A8AF; --line:#2A3E45;
+    --teal:#4FB8C0; --teal-soft:#1C3A3F; --on-teal:#0B1A1D;
+    --red:#F08A80; --red-soft:#3D1F1C;
+    --amber:#E5B25A; --amber-soft:#3A2D12;
+    --blue:#8AB0E8; --blue-soft:#1C2A40;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="light"]{--bg:#EDF2F3;--panel:#FFFFFF;--ink:#15303A;--muted:#5B7078;--line:#D6DFE2;--teal:#0E6B73;--teal-soft:#DCEEEF;--on-teal:#FFFFFF;--red:#B3392F;--red-soft:#F8E3E0;--amber:#8A5700;--amber-soft:#F8EBD0;--blue:#2F5FA3;--blue-soft:#E1EAF6;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0F1A1E;--panel:#16252B;--ink:#E4EEF0;--muted:#92A8AF;--line:#2A3E45;--teal:#4FB8C0;--teal-soft:#1C3A3F;--on-teal:#0B1A1D;--red:#F08A80;--red-soft:#3D1F1C;--amber:#E5B25A;--amber-soft:#3A2D12;--blue:#8AB0E8;--blue-soft:#1C2A40;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:350px 1fr;min-height:0}
+.side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.side-head{padding:18px 18px 12px}
+.side-head h1{margin:0 0 12px;font-size:20px;letter-spacing:-.01em}
+.search{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 11px;font-size:13px;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}
+.list{flex:1;overflow:auto;border-top:1px solid var(--line)}
+.item{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);padding:12px 18px;border-left:4px solid transparent}
+.item:hover{background:var(--bg)}
+.item[aria-current="true"]{background:var(--teal-soft);border-left-color:var(--teal)}
+.item .n{font-weight:600;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.item .s{color:var(--muted);font-size:13px;margin-top:2px;display:flex;justify-content:space-between;gap:8px}
+.flag{color:var(--red);font-size:12px;font-weight:600}
+.side-foot{padding:12px 18px;border-top:1px solid var(--line)}
+
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px}
+.btn:hover{border-color:var(--teal)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:var(--on-teal);font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn.small{padding:4px 10px;font-size:13px}
+.btn.block{width:100%}
+
+.main{overflow:auto;min-height:0;padding:24px 28px 40px}
+.back{display:none;margin-bottom:12px}
+.empty{height:100%;display:grid;place-items:center;text-align:center;color:var(--muted);padding:20px}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+
+.head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.head h2{margin:0;font-size:26px;letter-spacing:-.02em;line-height:1.2}
+.meta{color:var(--muted);margin-top:4px}
+.badge{display:inline-block;border-radius:6px;padding:1px 9px;font-size:13px;font-weight:600}
+.b-Statsionar{background:var(--teal-soft);color:var(--teal)}
+.b-Ambulator{background:var(--blue-soft);color:var(--blue)}
+.b-Chiqarilgan{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:18px 0}
+.fact{background:var(--panel);padding:10px 14px}
+.fact span{display:block;color:var(--muted);font-size:13px}
+.fact b{font-weight:600}
+.alert{background:var(--red-soft);color:var(--red);border-radius:8px;padding:9px 14px;margin-bottom:18px;font-weight:600}
+
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tab{background:transparent;border:0;border-bottom:3px solid transparent;padding:8px 14px;color:var(--muted)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--teal);font-weight:600}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
+.bar h3{margin:0;font-size:17px}
+
+.rec{background:var(--panel);border:1px solid var(--line);border-left-width:5px;border-radius:8px;padding:12px 16px;margin-bottom:10px}
+.rec.t-Koʻrik{border-left-color:var(--teal)}
+.rec.t-Tashxis{border-left-color:var(--ink)}
+.rec.t-Retsept{border-left-color:var(--amber)}
+.rec.t-Tahlil{border-left-color:var(--blue)}
+.rec.t-Chiqarish{border-left-color:var(--muted)}
+.rec .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rec .type{font-size:13px;font-weight:600;color:var(--muted)}
+.rec h4{margin:2px 0 4px;font-size:16px}
+.rec p{margin:0;white-space:pre-wrap}
+.rec .by{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--muted);font-size:13px}
+
+.vgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.v{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.v span{color:var(--muted);font-size:13px}
+.v b{display:block;font-size:22px;letter-spacing:-.01em}
+.v.bad{background:var(--red-soft);border-color:var(--red)}
+.v.bad b{color:var(--red)}
+.spark{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:16px}
+.spark span{color:var(--muted);font-size:13px}
+.spark svg{display:block;width:100%;height:70px;margin-top:6px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}
+th{color:var(--muted);font-weight:600;background:var(--bg)}
+td.bad{color:var(--red);font-weight:600}
+.scroll{overflow-x:auto}
+
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:0;width:min(560px,94vw)}
+dialog::backdrop{background:rgba(10,20,24,.55)}
+.dlg{padding:20px 22px}
+.dlg h3{margin:0 0 14px;font-size:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld{display:flex;flex-direction:column;gap:3px;margin-bottom:12px}
+.fld.full{grid-column:1/-1}
+.fld label{font-size:13px;color:var(--muted)}
+.fld input,.fld select,.fld textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+.fld textarea{min-height:90px;resize:vertical}
+.err{color:var(--red);font-size:13px;min-height:18px;margin:0 0 8px}
+.dlg .row{display:flex;justify-content:flex-end;gap:8px}
+
+@media (max-width:800px){
+  .app{grid-template-columns:1fr}
+  .app.has-sel .side{display:none}
+  .app:not(.has-sel) .main{display:none}
+  .back{display:inline-block}
+  .main{padding:16px 16px 40px}
+  .grid2{grid-template-columns:1fr}
+}
+[hidden]{display:none!important}
+.side-head h2{margin:0 0 12px;font-size:17px;letter-spacing:-.01em}
+
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);height:100vh;height:100dvh}
+.nav{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px;gap:18px;min-height:0;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px;font-weight:700;line-height:1.25}
+.mark{width:34px;height:34px;border-radius:9px;background:var(--teal);color:var(--on-teal);display:grid;place-items:center;flex:none}
+.nav-items{display:flex;flex-direction:column;gap:2px}
+.nav-btn{display:flex;align-items:center;gap:10px;border:0;background:transparent;border-radius:8px;padding:9px 10px;text-align:left;color:var(--muted)}
+.nav-btn:hover{background:var(--bg);color:var(--ink)}
+.nav-btn[aria-current="page"]{background:var(--teal-soft);color:var(--teal);font-weight:600}
+.nav-btn .cnt{margin-left:auto;font-size:12px;background:var(--teal);color:var(--on-teal);border-radius:999px;padding:0 7px;font-weight:600}
+.nav-foot{margin-top:auto;color:var(--muted);font-size:12px;padding:0 8px}
+.content{display:flex;flex-direction:column;min-height:0;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 28px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.topbar h1{margin:0;font-size:20px;letter-spacing:-.01em;line-height:1.2}
+.topbar .sub{color:var(--muted);font-size:13px}
+.topbar .actions{display:flex;gap:8px}
+.view{flex:1;min-height:0;overflow:auto}
+#v-patients{display:grid;grid-template-rows:minmax(0,1fr);overflow:hidden}
+.pad{padding:22px 28px 40px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat span{color:var(--muted);font-size:13px}
+.stat b{display:block;font-size:30px;line-height:1.2;letter-spacing:-.02em}
+.stat small{color:var(--muted)}
+.stat.bad{background:var(--red-soft);border-color:var(--red)}
+.stat.bad b,.stat.bad small{color:var(--red)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.panel h3{margin:0 0 8px;font-size:16px}
+.lrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);padding:10px 0}
+.lrow:hover .gr b{color:var(--teal)}
+.lrow .gr{flex:1;min-width:0}
+.lrow .gr .meta{margin-top:0;font-size:13px}
+.tm{font-weight:600;min-width:52px}
+.st{display:inline-block;border-radius:6px;padding:1px 9px;font-size:13px;font-weight:600;white-space:nowrap}
+.s-Kutmoqda{background:var(--amber-soft);color:var(--amber)}
+.s-Qabulda{background:var(--teal-soft);color:var(--teal)}
+.s-Tugadi{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.s-Bekor{background:var(--red-soft);color:var(--red)}
+.meter{height:10px;background:var(--bg);border-radius:6px;overflow:hidden;border:1px solid var(--line);margin:8px 0 6px}
+.meter i{display:block;height:100%;background:var(--teal)}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.dcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.dhead{display:flex;gap:12px;align-items:center}
+.dhead .meta{margin-top:0}
+.av{width:44px;height:44px;border-radius:50%;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-weight:700;flex:none}
+.dstats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}
+.dstats b{display:block;font-size:22px;line-height:1.2}
+.dstats span{color:var(--muted);font-size:13px}
+.dfoot{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.sel{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.sel.ds-on{border-color:var(--teal);color:var(--teal)}
+.sel.ds-busy{border-color:var(--amber);color:var(--amber)}
+.sel.ds-off{color:var(--muted)}
+
+.floor{margin-bottom:20px}
+.floor h3{margin:0 0 10px;font-size:16px}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.room{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.room .top{display:flex;justify-content:space-between;align-items:baseline}
+.beds{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.bed{width:58px;height:46px;border-radius:8px;border:1px dashed var(--line);color:var(--muted);font-size:12px;display:grid;place-items:center;background:transparent;padding:0}
+.bed.occ{border:1px solid var(--teal);background:var(--teal-soft);color:var(--teal);font-weight:700;font-size:14px}
+.bed.occ.warn{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+
+.agroup h3{margin:18px 0 8px;font-size:16px}
+.agroup:first-child h3{margin-top:0}
+.arow{display:grid;grid-template-columns:60px 1fr auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:8px}
+.arow .meta{margin-top:0;font-size:13px}
+.arow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.link{background:none;border:0;padding:0;font-weight:600;color:var(--ink);text-align:left;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.link:hover{color:var(--teal)}
+
+.set{max-width:580px}
+.set .panel + .panel{margin-top:16px}
+.fld .lbl{font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;align-self:flex-start}
+.seg button{border:0;background:transparent;padding:7px 14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--teal);color:var(--on-teal);font-weight:600}
+
+@media (max-width:800px){
+  .shell{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+  .nav{order:2;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:4px 2px;gap:0;overflow:hidden}
+  .nav .brand,.nav .nav-foot{display:none}
+  .nav-items{flex-direction:row;width:100%;gap:0}
+  .nav-btn{flex:1;flex-direction:column;gap:2px;font-size:10.5px;padding:6px 1px;justify-content:center;text-align:center;position:relative;min-width:0}
+  .nav-btn .cnt{position:absolute;top:2px;right:8px;margin:0;font-size:10px;padding:0 5px}
+  .topbar{padding:10px 16px}
+  .pad{padding:16px 16px 28px}
+  .cols{grid-template-columns:1fr}
+  .arow{grid-template-columns:52px 1fr}
+  .arow .acts{grid-column:1/-1;justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="nav" id="nav" aria-label="Asosiy menyu"></nav>
+  <div class="content">
+    <header class="topbar" id="topbar"></header>
+    <section class="view" id="v-patients" hidden>
+<div class="app" id="app">
+  <aside class="side">
+    <div class="side-head">
+      <h2>Barcha bemorlar</h2>
+      <input class="search" id="q" type="search" placeholder="Ism, telefon yoki xona boʻyicha qidirish" aria-label="Bemorlarni qidirish">
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="side-foot"><button class="btn primary block" data-act="new-patient">Yangi bemor qoʻshish</button></div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+    </section>
+    <section class="view" id="v-other"></section>
+  </div>
+</div>
+
+<dialog id="dlgPatient"><div class="dlg">
+  <h3 id="dpTitle">Yangi bemor</h3>
+  <div class="grid2">
+    <div class="fld full"><label for="pName">Toʻliq ismi</label><input id="pName"></div>
+    <div class="fld"><label for="pBirth">Tugʻilgan sana</label><input id="pBirth" type="date"></div>
+    <div class="fld"><label for="pGender">Jinsi</label><select id="pGender"><option>Erkak</option><option>Ayol</option></select></div>
+    <div class="fld"><label for="pPhone">Telefon</label><input id="pPhone" placeholder="+998 90 000 00 00"></div>
+    <div class="fld"><label for="pBlood">Qon guruhi</label>
+      <select id="pBlood"><option>Nomaʼlum</option><option>O(I) Rh+</option><option>O(I) Rh-</option><option>A(II) Rh+</option><option>A(II) Rh-</option><option>B(III) Rh+</option><option>B(III) Rh-</option><option>AB(IV) Rh+</option><option>AB(IV) Rh-</option></select></div>
+    <div class="fld full"><label for="pAllergy">Allergiyalar</label><input id="pAllergy" placeholder="Boʻlmasa, boʻsh qoldiring"></div>
+    <div class="fld"><label for="pStatus">Holati</label><select id="pStatus"><option>Statsionar</option><option>Ambulator</option><option>Chiqarilgan</option></select></div>
+    <div class="fld"><label for="pRoom">Xona</label><input id="pRoom" list="roomList" placeholder="Masalan, 204"></div>
+    <div class="fld full"><label for="pDoctor">Davolovchi shifokor</label><input id="pDoctor" list="docList"></div>
+  </div>
+  <p class="err" id="pErr"></p>
+  <div class="row"><button class="btn" data-close="dlgPatient">Bekor qilish</button><button class="btn primary" id="savePatient">Saqlash</button></div>
+</div></dialog>
+
+<dialog id="dlgRecord"><div class="dlg">
+  <h3>Yangi yozuv</h3>
+  <div class="grid2">
+    <div class="fld"><label for="rType">Turi</label><select id="rType"><option>Koʻrik</option><option>Tashxis</option><option>Retsept</option><option>Tahlil</option></select></div>
+    <div class="fld"><label for="rDate">Sana</label><input id="rDate" type="date"></div>
+    <div class="fld full"><label for="rTitle">Sarlavha</label><input id="rTitle" placeholder="Masalan, Qon bosimi nazorati"></div>
+    <div class="fld full"><label for="rText">Batafsil</label><textarea id="rText"></textarea></div>
+    <div class="fld full"><label for="rDoctor">Shifokor</label><input id="rDoctor"></div>
+  </div>
+  <p class="err" id="rErr"></p>
+  <div class="row"><button class="btn" data-close="dlgRecord">Bekor qilish</button><button class="btn primary" id="saveRecord">Yozuvni saqlash</button></div>
+</div></dialog>
+
+<dialog id="dlgVitals"><div class="dlg">
+  <h3>Yangi oʻlchov</h3>
+  <div class="grid2">
+    <div class="fld"><label for="vTemp">Harorat (°C)</label><input id="vTemp" type="number" step="0.1"></div>
+    <div class="fld"><label for="vPulse">Puls (urish/daqiqa)</label><input id="vPulse" type="number"></div>
+    <div class="fld"><label for="vSys">Yuqori bosim (sistolik)</label><input id="vSys" type="number"></div>
+    <div class="fld"><label for="vDia">Pastki bosim (diastolik)</label><input id="vDia" type="number"></div>
+    <div class="fld"><label for="vSpo">Kislorod SpO₂ (%)</label><input id="vSpo" type="number"></div>
+  </div>
+  <p class="err" id="vErr"></p>
+  <div class="row"><button class="btn" data-close="dlgVitals">Bekor qilish</button><button class="btn primary" id="saveVitals">Oʻlchovni saqlash</button></div>
+</div></dialog>
+
+<dialog id="dlgAppt"><div class="dlg">
+  <h3>Yangi qabul</h3>
+  <div class="grid2">
+    <div class="fld full"><label for="aPatient">Bemor</label><select id="aPatient"></select></div>
+    <div class="fld full"><label for="aDoctor">Shifokor</label><select id="aDoctor"></select></div>
+    <div class="fld"><label for="aDate">Sana</label><input id="aDate" type="date"></div>
+    <div class="fld"><label for="aTime">Vaqt</label><input id="aTime" type="time"></div>
+    <div class="fld full"><label for="aReason">Qabul sababi</label><input id="aReason" placeholder="Masalan, nazorat koʻrigi"></div>
+  </div>
+  <p class="err" id="aErr"></p>
+  <div class="row"><button class="btn" data-close="dlgAppt">Bekor qilish</button><button class="btn primary" id="saveAppt">Qabulni saqlash</button></div>
+</div></dialog>
+<datalist id="docList"></datalist>
+<datalist id="roomList"></datalist>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso = d => d.toISOString().slice(0,10);
+const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
+const today = () => iso(new Date());
+let uid = 100; const nid = () => "i" + (uid++);
+const fmt = s => { const [y,m,d] = s.split("-"); return d + "." + m + "." + y; };
+const age = b => { if(!b) return ""; const t = new Date(), d = new Date(b); let a = t.getFullYear() - d.getFullYear(); const m = t.getMonth() - d.getMonth(); if (m < 0 || (m === 0 && t.getDate() < d.getDate())) a--; return a; };
+
+const state = {
+  patients: [
+    { id:"p1", name:"Karimov Bobur Aliyevich", birth:"1968-03-14", gender:"Erkak", phone:"+998 90 123 45 67", blood:"A(II) Rh+", allergies:"Penitsillin", status:"Statsionar", room:"204", doctor:"Rahimova N.",
+      records:[
+        { id:"r1", date:ago(1), type:"Retsept", title:"Antibiotik almashtirildi", text:"Penitsillin oʻrniga azitromitsin 500 mg, kuniga 1 marta, 5 kun.", doctor:"Rahimova N." },
+        { id:"r2", date:ago(3), type:"Tashxis", title:"Oʻtkir bronxit", text:"Quruq yoʻtal, kechqurun harorat koʻtarilishi. Rentgenda infiltrat yoʻq.", doctor:"Rahimova N." },
+        { id:"r3", date:ago(3), type:"Tahlil", title:"Umumiy qon tahlili", text:"Leykotsitlar 11.2, ECHT 24 mm/soat. Qolgan koʻrsatkichlar me’yorda.", doctor:"Laboratoriya" }
+      ],
+      vitals:[
+        { date:ago(3), temp:38.2, sys:150, dia:95, pulse:96, spo:95 },
+        { date:ago(2), temp:37.8, sys:145, dia:90, pulse:92, spo:96 },
+        { date:ago(1), temp:37.1, sys:138, dia:88, pulse:84, spo:97 },
+        { date:ago(0), temp:36.8, sys:132, dia:84, pulse:80, spo:98 }
+      ] },
+    { id:"p2", name:"Yusupova Dilfuza Hamidovna", birth:"1991-09-02", gender:"Ayol", phone:"+998 93 555 12 08", blood:"O(I) Rh+", allergies:"", status:"Ambulator", room:"", doctor:"Qodirov S.",
+      records:[
+        { id:"r4", date:ago(5), type:"Koʻrik", title:"Rejali koʻrik", text:"Shikoyat yoʻq. Umumiy holati qoniqarli. 6 oydan keyin qayta koʻrik.", doctor:"Qodirov S." }
+      ],
+      vitals:[ { date:ago(5), temp:36.6, sys:118, dia:76, pulse:72, spo:99 } ] },
+    { id:"p3", name:"Toshpoʻlatov Sherzod Ilhomovich", birth:"1954-12-21", gender:"Erkak", phone:"+998 97 400 77 31", blood:"B(III) Rh-", allergies:"Yod, lateks", status:"Statsionar", room:"112", doctor:"Rahimova N.",
+      records:[
+        { id:"r5", date:ago(2), type:"Tashxis", title:"Arterial gipertenziya, II daraja", text:"Bosim 160/100 gacha koʻtarilgan. Dori dozasi qayta koʻrib chiqildi.", doctor:"Rahimova N." },
+        { id:"r6", date:ago(2), type:"Retsept", title:"Antigipertenziv terapiya", text:"Enalapril 10 mg, ertalab va kechqurun. Bosim har 4 soatda oʻlchanadi.", doctor:"Rahimova N." }
+      ],
+      vitals:[
+        { date:ago(2), temp:36.7, sys:162, dia:101, pulse:88, spo:96 },
+        { date:ago(1), temp:36.6, sys:150, dia:96, pulse:84, spo:96 },
+        { date:ago(0), temp:36.6, sys:142, dia:90, pulse:78, spo:97 }
+      ] },
+    { id:"p4", name:"Nazarova Madina Botirovna", birth:"2016-05-30", gender:"Ayol", phone:"+998 91 222 09 45", blood:"AB(IV) Rh+", allergies:"", status:"Chiqarilgan", room:"", doctor:"Qodirov S.",
+      records:[
+        { id:"r7", date:ago(12), type:"Chiqarish", title:"Statsionardan chiqarildi", text:"Holati yaxshilangan. Uyda 3 kun dam olish tavsiya etildi.", doctor:"Qodirov S." }
+      ],
+      vitals:[ { date:ago(12), temp:36.5, sys:100, dia:65, pulse:84, spo:99 } ] }
+  ],
+  sel: null, q: "", filter: "Hammasi", tab: "records", armed: null, editing: null,
+  view: "dashboard",
+  settings: { name: "Markaziy shifoxona", theme: "auto" },
+  doctors: [
+    { id:"d1", name:"Rahimova N.", full:"Nigora Rahimova", spec:"Terapevt", cab:"301", hours:"08:00–16:00", status:"Qabulda" },
+    { id:"d2", name:"Qodirov S.", full:"Sardor Qodirov", spec:"Oilaviy shifokor", cab:"105", hours:"09:00–17:00", status:"Qabulda" },
+    { id:"d3", name:"Ergashev A.", full:"Akmal Ergashev", spec:"Kardiolog", cab:"312", hours:"10:00–18:00", status:"Band" },
+    { id:"d4", name:"Mirzayeva L.", full:"Laylo Mirzayeva", spec:"Nevrolog", cab:"208", hours:"08:00–14:00", status:"Dam olmoqda" }
+  ],
+  rooms: [
+    { no:"101", floor:1, beds:2 }, { no:"112", floor:1, beds:2 }, { no:"118", floor:1, beds:1 },
+    { no:"204", floor:2, beds:3 }, { no:"209", floor:2, beds:2 }, { no:"215", floor:2, beds:1 }
+  ],
+  appts: [
+    { id:"a1", date:today(), time:"08:30", patientId:"p4", doctor:"Qodirov S.", reason:"Nazorat koʻrigi", status:"Tugadi" },
+    { id:"a2", date:today(), time:"09:30", patientId:"p2", doctor:"Qodirov S.", reason:"Qayta koʻrik", status:"Qabulda" },
+    { id:"a3", date:today(), time:"10:15", patientId:"p1", doctor:"Rahimova N.", reason:"Davolash natijalarini baholash", status:"Kutmoqda" },
+    { id:"a4", date:today(), time:"11:00", patientId:"p3", doctor:"Ergashev A.", reason:"Kardiolog maslahati", status:"Kutmoqda" },
+    { id:"a5", date:ago(-1), time:"10:00", patientId:"p2", doctor:"Mirzayeva L.", reason:"Tahlil natijalari", status:"Kutmoqda" }
+  ]
+};
+
+const FILTERS = ["Hammasi","Statsionar","Ambulator","Chiqarilgan"];
+const cur = () => state.patients.find(p => p.id === state.sel);
+
+function renderChips(){
+  $("#chips").innerHTML = FILTERS.map(f => {
+    const n = f === "Hammasi" ? state.patients.length : state.patients.filter(p => p.status === f).length;
+    return `<button class="chip" data-act="filter" data-v="${f}" aria-pressed="${state.filter===f}">${f} ${n}</button>`;
+  }).join("");
+}
+
+function renderList(){
+  const q = state.q.trim().toLowerCase();
+  const rows = state.patients.filter(p => (state.filter === "Hammasi" || p.status === state.filter) && (p.name + " " + p.phone + " " + p.room + " " + p.doctor).toLowerCase().includes(q));
+  $("#list").innerHTML = rows.length ? rows.map(p => `
+    <button class="item" data-act="select" data-id="${p.id}" aria-current="${p.id===state.sel}">
+      <div class="n"><span>${esc(p.name)}</span><span class="badge b-${p.status}">${p.status}</span></div>
+      <div class="s"><span>${age(p.birth)} yosh${p.room ? ", xona " + esc(p.room) : ""}</span>${p.allergies ? '<span class="flag">Allergiya</span>' : ""}</div>
+    </button>`).join("") : `<div class="empty"><div><b>Bemor topilmadi</b>Qidiruvni oʻzgartiring yoki yangi bemor qoʻshing.</div></div>`;
+}
+
+function flags(v){
+  return {
+    temp: v.temp >= 37.5,
+    bp: v.sys >= 140 || v.dia >= 90 || v.sys < 90,
+    pulse: v.pulse > 100 || v.pulse < 55,
+    spo: v.spo < 94
+  };
+}
+
+function spark(vals){
+  if (vals.length < 2) return `<span>Grafik uchun kamida 2 ta oʻlchov kerak.</span>`;
+  const w = 300, h = 60, pad = 6, min = Math.min(...vals) - 2, max = Math.max(...vals) + 2;
+  const pts = vals.map((v,i) => [pad + i * (w - 2*pad) / (vals.length - 1), h - pad - (v - min) / (max - min) * (h - 2*pad)]);
+  const line = pts.map(p => p.map(n => n.toFixed(1)).join(",")).join(" ");
+  const dots = pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="var(--teal)"/>`).join("");
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="Puls dinamikasi"><polyline points="${line}" fill="none" stroke="var(--teal)" stroke-width="2" vector-effect="non-scaling-stroke"/>${dots}</svg>`;
+}
+
+function renderRecords(p){
+  const recs = [...p.records].sort((a,b) => b.date.localeCompare(a.date));
+  return `<div class="bar"><h3>Tibbiy yozuvlar (${recs.length})</h3><button class="btn primary small" data-act="new-record">Yozuv qoʻshish</button></div>` +
+    (recs.length ? recs.map(r => `
+      <article class="rec t-${r.type}">
+        <div class="top"><span class="type">${r.type}</span><span class="type">${fmt(r.date)}</span></div>
+        <h4>${esc(r.title)}</h4>
+        ${r.text ? `<p>${esc(r.text)}</p>` : ""}
+        <div class="by"><span>${esc(r.doctor)}</span>
+          <button class="btn small ${state.armed===r.id ? "danger" : ""}" data-act="del-rec" data-id="${r.id}">${state.armed===r.id ? "Oʻchirishni tasdiqlang" : "Oʻchirish"}</button></div>
+      </article>`).join("") : `<p class="meta">Hali yozuv yoʻq. Birinchi yozuvni qoʻshing.</p>`);
+}
+
+function renderVitals(p){
+  const vs = [...p.vitals].sort((a,b) => a.date.localeCompare(b.date));
+  let html = `<div class="bar"><h3>Vital belgilar</h3><button class="btn primary small" data-act="new-vitals">Oʻlchov qoʻshish</button></div>`;
+  if (!vs.length) return html + `<p class="meta">Hali oʻlchov yoʻq.</p>`;
+  const l = vs[vs.length - 1], f = flags(l);
+  html += `<div class="vgrid">
+    <div class="v ${f.temp?"bad":""}"><span>Harorat</span><b>${l.temp} °C</b></div>
+    <div class="v ${f.bp?"bad":""}"><span>Bosim</span><b>${l.sys}/${l.dia}</b></div>
+    <div class="v ${f.pulse?"bad":""}"><span>Puls</span><b>${l.pulse}</b></div>
+    <div class="v ${f.spo?"bad":""}"><span>SpO₂</span><b>${l.spo}%</b></div></div>
+    <div class="spark"><span>Puls dinamikasi</span>${spark(vs.map(v => v.pulse))}</div>
+    <div class="scroll"><table><thead><tr><th>Sana</th><th>Harorat</th><th>Bosim</th><th>Puls</th><th>SpO₂</th></tr></thead><tbody>` +
+    [...vs].reverse().map(v => { const g = flags(v); return `<tr><td>${fmt(v.date)}</td><td class="${g.temp?"bad":""}">${v.temp}</td><td class="${g.bp?"bad":""}">${v.sys}/${v.dia}</td><td class="${g.pulse?"bad":""}">${v.pulse}</td><td class="${g.spo?"bad":""}">${v.spo}%</td></tr>`; }).join("") +
+    `</tbody></table></div>`;
+  return html;
+}
+
+function renderDetail(){
+  const p = cur();
+  if (!p){ $("#main").innerHTML = `<div class="empty"><div><b>Bemorni tanlang</b>Chap tomondagi roʻyxatdan bemorni tanlang yoki yangi bemor qoʻshing.</div></div>`; return; }
+  $("#main").innerHTML = `
+    <button class="btn back small" data-act="back">Roʻyxatga qaytish</button>
+    <div class="head">
+      <div><h2>${esc(p.name)}</h2>
+        <div class="meta"><span class="badge b-${p.status}">${p.status}</span> ${p.gender}, ${age(p.birth)} yosh${p.room ? ", xona " + esc(p.room) : ""}</div></div>
+      <div class="actions">
+        <button class="btn small" data-act="new-appt" data-id="${p.id}">Qabul belgilash</button>
+        <button class="btn small" data-act="edit-patient">Tahrirlash</button>
+        ${p.status === "Statsionar" ? `<button class="btn small" data-act="discharge">Chiqarish</button>` : ""}
+      </div>
+    </div>
+    <div class="facts">
+      <div class="fact"><span>Tugʻilgan sana</span><b>${p.birth ? fmt(p.birth) : "—"}</b></div>
+      <div class="fact"><span>Telefon</span><b>${esc(p.phone) || "—"}</b></div>
+      <div class="fact"><span>Qon guruhi</span><b>${esc(p.blood)}</b></div>
+      <div class="fact"><span>Shifokor</span><b>${esc(p.doctor) || "—"}</b></div>
+    </div>
+    ${p.allergies ? `<div class="alert">Allergiya: ${esc(p.allergies)}</div>` : ""}
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-act="tab" data-v="records" aria-selected="${state.tab==="records"}">Yozuvlar</button>
+      <button class="tab" role="tab" data-act="tab" data-v="vitals" aria-selected="${state.tab==="vitals"}">Vital belgilar</button>
+    </div>
+    ${state.tab === "records" ? renderRecords(p) : renderVitals(p)}`;
+}
+
+/* Menu, topbar and extra views */
+const ICONS = {
+  dashboard:`<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>`,
+  patients:`<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.4c2.2.7 3.5 2.6 3.5 5.6"/>`,
+  doctors:`<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>`,
+  rooms:`<path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 00-3-3h-7v6"/><circle cx="7" cy="11" r="1.6"/>`,
+  appointments:`<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>`,
+  settings:`<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>`
+};
+const ico = k => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
+const VIEWS = [["dashboard","Bosh sahifa"],["patients","Bemorlar"],["doctors","Shifokorlar"],["rooms","Xonalar"],["appointments","Qabullar"],["settings","Sozlamalar"]];
+const DAYS = ["Yakshanba","Dushanba","Seshanba","Chorshanba","Payshanba","Juma","Shanba"];
+const MONTHS = ["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentyabr","oktyabr","noyabr","dekabr"];
+const longDate = () => { const d = new Date(); return DAYS[d.getDay()] + ", " + d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear(); };
+const dayLabel = s => s === today() ? "Bugun" : s === ago(-1) ? "Ertaga" : fmt(s);
+const pById = id => state.patients.find(p => p.id === id);
+const initials = n => n.split(/\s+/).slice(0,2).map(w => w[0]).join("").toUpperCase();
+const lastV = p => [...p.vitals].sort((a,b) => a.date.localeCompare(b.date)).pop();
+const occupants = r => state.patients.filter(p => p.status === "Statsionar" && p.room === r.no);
+const DS = { "Qabulda":"on", "Band":"busy", "Dam olmoqda":"off" };
+
+function warnings(p){
+  const v = lastV(p); if (!v || p.status === "Chiqarilgan") return [];
+  const f = flags(v), out = [];
+  if (f.temp) out.push("Harorat " + v.temp + " °C");
+  if (f.bp) out.push("Bosim " + v.sys + "/" + v.dia);
+  if (f.pulse) out.push("Puls " + v.pulse);
+  if (f.spo) out.push("SpO₂ " + v.spo + "%");
+  return out;
+}
+
+function renderNav(){
+  const pending = state.appts.filter(a => a.date === today() && (a.status === "Kutmoqda" || a.status === "Qabulda")).length;
+  $("#nav").innerHTML = `<div class="brand"><span class="mark">${ico("doctors")}</span><span>${esc(state.settings.name)}</span></div>
+    <div class="nav-items">` + VIEWS.map(([id,label]) =>
+      `<button class="nav-btn" data-act="nav" data-v="${id}" ${state.view === id ? 'aria-current="page"' : ""}>${ico(id)}<span>${label}</span>${id === "appointments" && pending ? `<span class="cnt">${pending}</span>` : ""}</button>`).join("") +
+    `</div><div class="nav-foot">Namunaviy maʼlumotlar</div>`;
+}
+
+function renderTopbar(){
+  const title = VIEWS.find(v => v[0] === state.view)[1];
+  const btns = state.view === "dashboard"
+    ? `<button class="btn small" data-act="new-appt">Yangi qabul</button><button class="btn primary small" data-act="new-patient">Yangi bemor</button>`
+    : state.view === "appointments" ? `<button class="btn primary small" data-act="new-appt">Yangi qabul</button>` : "";
+  $("#topbar").innerHTML = `<div><h1>${title}</h1><div class="sub">${longDate()}</div></div><div class="actions">${btns}</div>`;
+}
+
+function renderDashboard(){
+  const inpt = state.patients.filter(p => p.status === "Statsionar");
+  const todays = state.appts.filter(a => a.date === today()).sort((a,b) => a.time.localeCompare(b.time));
+  const active = todays.filter(a => a.status !== "Bekor");
+  const waiting = active.filter(a => a.status === "Kutmoqda").length;
+  const totalBeds = state.rooms.reduce((n,r) => n + r.beds, 0);
+  const used = state.rooms.reduce((n,r) => n + Math.min(r.beds, occupants(r).length), 0);
+  const warn = state.patients.filter(p => warnings(p).length);
+  const pct = totalBeds ? Math.round(used / totalBeds * 100) : 0;
+  return `<div class="stats">
+    <div class="stat"><span>Statsionarda</span><b>${inpt.length}</b><small>bemor davolanmoqda</small></div>
+    <div class="stat"><span>Bugungi qabullar</span><b>${active.length}</b><small>${waiting} tasi kutmoqda</small></div>
+    <div class="stat"><span>Boʻsh joylar</span><b>${totalBeds - used}</b><small>jami ${totalBeds} ta joydan</small></div>
+    <div class="stat ${warn.length ? "bad" : ""}"><span>Diqqat talab qiladi</span><b>${warn.length}</b><small>vital belgilari me’yordan chiqqan</small></div>
+  </div>
+  <div class="cols">
+    <section class="panel"><h3>Bugungi qabullar</h3>` +
+      (todays.length ? todays.map(a => { const p = pById(a.patientId); return `<button class="lrow" data-act="open-patient" data-id="${a.patientId}"><b class="tm">${esc(a.time)}</b><span class="gr"><b>${esc(p ? p.name : "Nomaʼlum bemor")}</b><div class="meta">${esc(a.doctor)}${a.reason ? ", " + esc(a.reason) : ""}</div></span><span class="st s-${a.status}">${a.status}</span></button>`; }).join("") : `<p class="meta">Bugun qabul belgilanmagan.</p>`) +
+    `</section>
+    <section class="panel"><h3>Diqqat talab qiladi</h3>` +
+      (warn.length ? warn.map(p => `<button class="lrow" data-act="open-patient" data-id="${p.id}"><span class="gr"><b>${esc(p.name)}</b><div class="meta">${warnings(p).join(", ")}</div></span><span class="meta">${p.room ? "xona " + esc(p.room) : ""}</span></button>`).join("") : `<p class="meta">Hozircha barcha bemorlarning koʻrsatkichlari me’yorda.</p>`) +
+    `</section>
+  </div>
+  <section class="panel"><h3>Xonalar bandligi</h3>
+    <div class="meter" role="img" aria-label="Band joylar ${pct} foiz"><i style="width:${pct}%"></i></div>
+    <div class="meta">${used} / ${totalBeds} joy band (${pct}%)</div></section>`;
+}
+
+function renderDoctors(){
+  return `<div class="cards">` + state.doctors.map(d => {
+    const n = state.patients.filter(p => p.doctor === d.name && p.status !== "Chiqarilgan").length;
+    const t = state.appts.filter(a => a.doctor === d.name && a.date === today() && a.status !== "Bekor").length;
+    return `<article class="dcard">
+      <div class="dhead"><span class="av">${initials(d.full)}</span><div><b>${esc(d.full)}</b><div class="meta">${esc(d.spec)}, kabinet ${esc(d.cab)}</div></div></div>
+      <div class="dstats"><div><b>${n}</b><span>faol bemor</span></div><div><b>${t}</b><span>bugungi qabul</span></div></div>
+      <div class="meta">Ish vaqti: ${esc(d.hours)}</div>
+      <div class="dfoot">
+        <select class="sel ds-${DS[d.status]}" data-chg="doc-status" data-id="${d.id}" aria-label="${esc(d.full)} holati">${Object.keys(DS).map(s => `<option ${s === d.status ? "selected" : ""}>${s}</option>`).join("")}</select>
+        <button class="btn small" data-act="doc-patients" data-id="${d.id}">Bemorlarini koʻrish</button>
+      </div></article>`;
+  }).join("") + `</div>`;
+}
+
+function renderRooms(){
+  const floors = [...new Set(state.rooms.map(r => r.floor))].sort();
+  return floors.map(f => `<section class="floor"><h3>${f}-qavat</h3><div class="rooms">` +
+    state.rooms.filter(r => r.floor === f).map(r => {
+      const occ = occupants(r);
+      const beds = Array.from({ length: Math.max(r.beds, occ.length) }, (_, i) => {
+        const p = occ[i];
+        return p ? `<button class="bed occ ${warnings(p).length ? "warn" : ""}" data-act="open-patient" data-id="${p.id}" title="${esc(p.name)}" aria-label="${esc(p.name)}">${initials(p.name)}</button>` : `<span class="bed">Boʻsh</span>`;
+      }).join("");
+      return `<div class="room"><div class="top"><b>Xona ${esc(r.no)}</b><span class="meta">${occ.length} / ${r.beds} band</span></div><div class="beds">${beds}</div></div>`;
+    }).join("") + `</div></section>`).join("");
+}
+
+function renderAppts(){
+  if (!state.appts.length) return `<p class="meta">Hali qabul belgilanmagan. Yuqoridagi tugma orqali yangi qabul qoʻshing.</p>`;
+  const sorted = [...state.appts].sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
+  return [...new Set(sorted.map(a => a.date))].map(d => `<section class="agroup"><h3>${dayLabel(d)}</h3>` +
+    sorted.filter(a => a.date === d).map(a => {
+      const p = pById(a.patientId);
+      return `<div class="arow"><b class="tm">${esc(a.time)}</b>
+        <div><button class="link" data-act="open-patient" data-id="${a.patientId}">${esc(p ? p.name : "Nomaʼlum bemor")}</button><div class="meta">${esc(a.doctor)}${a.reason ? ", " + esc(a.reason) : ""}</div></div>
+        <div class="acts"><span class="st s-${a.status}">${a.status}</span>` +
+        (a.status === "Kutmoqda" ? `<button class="btn small" data-act="appt-next" data-id="${a.id}">Qabulga kiritish</button><button class="btn small" data-act="appt-cancel" data-id="${a.id}">Bekor qilish</button>` : "") +
+        (a.status === "Qabulda" ? `<button class="btn small primary" data-act="appt-next" data-id="${a.id}">Yakunlash</button>` : "") +
+        `</div></div>`;
+    }).join("") + `</section>`).join("");
+}
+
+function renderSettings(){
+  const t = state.settings.theme;
+  return `<div class="set">
+    <section class="panel"><h3>Umumiy</h3>
+      <div class="fld"><label for="hName">Shifoxona nomi</label><input id="hName" value="${esc(state.settings.name)}"></div>
+      <div class="fld"><span class="lbl">Koʻrinish</span><div class="seg">` +
+        [["auto","Avto"],["light","Yorugʻ"],["dark","Qorongʻi"]].map(([v,l]) => `<button data-act="theme" data-v="${v}" aria-pressed="${t === v}">${l}</button>`).join("") +
+      `</div></div></section>
+    <section class="panel"><h3>Maʼlumotlar</h3>
+      <p class="meta">Maʼlumotlar hozircha faqat sahifa ochiq turganda saqlanadi. Sahifani yangilasangiz, namunaviy maʼlumotlarga qaytadi.</p>
+      <button class="btn" data-act="export">JSON fayl sifatida yuklab olish</button></section></div>`;
+}
+
+function applyTheme(){
+  const r = document.documentElement;
+  if (state.settings.theme === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", state.settings.theme);
+}
+function fillLists(){
+  $("#docList").innerHTML = state.doctors.map(d => `<option value="${esc(d.name)}">`).join("");
+  $("#roomList").innerHTML = state.rooms.map(r => `<option value="${esc(r.no)}">`).join("");
+}
+function openAppt(pid){
+  $("#aPatient").innerHTML = state.patients.map(p => `<option value="${p.id}" ${p.id === pid ? "selected" : ""}>${esc(p.name)}</option>`).join("");
+  const pd = pid && pById(pid) ? pById(pid).doctor : "";
+  $("#aDoctor").innerHTML = state.doctors.map(d => `<option value="${esc(d.name)}" ${d.name === pd ? "selected" : ""}>${esc(d.name)} (${esc(d.spec)})</option>`).join("");
+  $("#aDate").value = today(); $("#aTime").value = ""; $("#aReason").value = ""; $("#aErr").textContent = "";
+  $("#dlgAppt").showModal(); $("#aTime").focus();
+}
+$("#saveAppt").onclick = () => {
+  if (!$("#aPatient").value){ $("#aErr").textContent = "Avval bemor qoʻshing."; return; }
+  if (!$("#aTime").value){ $("#aErr").textContent = "Qabul vaqtini kiriting."; return; }
+  state.appts.push({ id:nid(), date:$("#aDate").value || today(), time:$("#aTime").value, patientId:$("#aPatient").value, doctor:$("#aDoctor").value, reason:$("#aReason").value.trim(), status:"Kutmoqda" });
+  $("#dlgAppt").close(); state.view = "appointments"; render();
+};
+function exportData(){
+  const blob = new Blob([JSON.stringify({ patients:state.patients, doctors:state.doctors, appointments:state.appts }, null, 2)], { type:"application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "shifoxona-data.json"; a.click();
+}
+
+function render(){
+  const pv = state.view === "patients";
+  $("#v-patients").hidden = !pv; $("#v-other").hidden = pv;
+  renderNav(); renderTopbar();
+  if (pv){
+    $("#app").classList.toggle("has-sel", !!state.sel);
+    renderChips(); renderList(); renderDetail();
+  } else {
+    const fn = { dashboard:renderDashboard, doctors:renderDoctors, rooms:renderRooms, appointments:renderAppts, settings:renderSettings }[state.view];
+    $("#v-other").innerHTML = `<div class="pad">${fn()}</div>`;
+  }
+}
+
+/* Dialogs */
+function openPatient(p){
+  state.editing = p ? p.id : null;
+  $("#dpTitle").textContent = p ? "Bemor maʼlumotlarini tahrirlash" : "Yangi bemor";
+  $("#pName").value = p?.name || ""; $("#pBirth").value = p?.birth || "";
+  $("#pGender").value = p?.gender || "Erkak"; $("#pPhone").value = p?.phone || "";
+  $("#pBlood").value = p?.blood || "Nomaʼlum"; $("#pAllergy").value = p?.allergies || "";
+  $("#pStatus").value = p?.status || "Statsionar"; $("#pRoom").value = p?.room || "";
+  $("#pDoctor").value = p?.doctor || ""; $("#pErr").textContent = "";
+  $("#dlgPatient").showModal(); $("#pName").focus();
+}
+$("#savePatient").onclick = () => {
+  const name = $("#pName").value.trim();
+  if (!name){ $("#pErr").textContent = "Bemorning toʻliq ismini kiriting."; return; }
+  if (!$("#pBirth").value){ $("#pErr").textContent = "Tugʻilgan sanani kiriting."; return; }
+  const data = { name, birth:$("#pBirth").value, gender:$("#pGender").value, phone:$("#pPhone").value.trim(), blood:$("#pBlood").value,
+    allergies:$("#pAllergy").value.trim(), status:$("#pStatus").value, room:$("#pRoom").value.trim(), doctor:$("#pDoctor").value.trim() };
+  if (state.editing) Object.assign(state.patients.find(p => p.id === state.editing), data);
+  else { const p = { id:nid(), ...data, records:[], vitals:[] }; state.patients.unshift(p); state.sel = p.id; state.tab = "records"; state.view = "patients"; state.q = ""; state.filter = "Hammasi"; $("#q").value = ""; }
+  $("#dlgPatient").close(); render();
+};
+$("#saveRecord").onclick = () => {
+  const title = $("#rTitle").value.trim();
+  if (!title){ $("#rErr").textContent = "Yozuv sarlavhasini kiriting."; return; }
+  cur().records.push({ id:nid(), date:$("#rDate").value || today(), type:$("#rType").value, title, text:$("#rText").value.trim(), doctor:$("#rDoctor").value.trim() || cur().doctor });
+  $("#dlgRecord").close(); render();
+};
+$("#saveVitals").onclick = () => {
+  const n = id => parseFloat($(id).value);
+  const v = { date:today(), temp:n("#vTemp"), sys:n("#vSys"), dia:n("#vDia"), pulse:n("#vPulse"), spo:n("#vSpo") };
+  if ([v.temp,v.sys,v.dia,v.pulse,v.spo].some(Number.isNaN)){ $("#vErr").textContent = "Barcha oʻlchovlarni kiriting."; return; }
+  cur().vitals.push(v);
+  $("#dlgVitals").close(); render();
+};
+
+/* Events */
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-close]");
+  if (c){ document.getElementById(c.dataset.close).close(); return; }
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const act = el.dataset.act;
+  if (act !== "del-rec") state.armed = null;
+  if (act === "nav"){
+    const v = el.dataset.v;
+    if (v === "patients" && state.view === "patients") state.sel = null;
+    state.view = v;
+  }
+  else if (act === "open-patient"){ state.sel = el.dataset.id; state.tab = "records"; state.view = "patients"; state.q = ""; state.filter = "Hammasi"; $("#q").value = ""; }
+  else if (act === "doc-patients"){
+    const d = state.doctors.find(x => x.id === el.dataset.id);
+    state.view = "patients"; state.sel = null; state.filter = "Hammasi"; state.q = d.name.split(" ")[0]; $("#q").value = state.q;
+  }
+  else if (act === "new-appt"){ openAppt(el.dataset.id); return; }
+  else if (act === "appt-next"){ const a = state.appts.find(x => x.id === el.dataset.id); a.status = a.status === "Kutmoqda" ? "Qabulda" : "Tugadi"; }
+  else if (act === "appt-cancel"){ state.appts.find(x => x.id === el.dataset.id).status = "Bekor"; }
+  else if (act === "theme"){ state.settings.theme = el.dataset.v; applyTheme(); }
+  else if (act === "export"){ exportData(); return; }
+  else if (act === "filter"){ state.filter = el.dataset.v; }
+  else if (act === "select"){ state.sel = el.dataset.id; state.tab = "records"; }
+  else if (act === "back"){ state.sel = null; }
+  else if (act === "tab"){ state.tab = el.dataset.v; }
+  else if (act === "new-patient"){ openPatient(null); return; }
+  else if (act === "edit-patient"){ openPatient(cur()); return; }
+  else if (act === "new-record"){
+    $("#rType").value = "Koʻrik"; $("#rDate").value = today(); $("#rTitle").value = ""; $("#rText").value = "";
+    $("#rDoctor").value = cur().doctor; $("#rErr").textContent = ""; $("#dlgRecord").showModal(); $("#rTitle").focus(); return;
+  }
+  else if (act === "new-vitals"){
+    ["#vTemp","#vSys","#vDia","#vPulse","#vSpo"].forEach(i => $(i).value = ""); $("#vErr").textContent = "";
+    $("#dlgVitals").showModal(); $("#vTemp").focus(); return;
+  }
+  else if (act === "del-rec"){
+    if (state.armed === el.dataset.id){ const p = cur(); p.records = p.records.filter(r => r.id !== el.dataset.id); state.armed = null; }
+    else state.armed = el.dataset.id;
+  }
+  else if (act === "discharge"){
+    const p = cur(); p.status = "Chiqarilgan";
+    p.records.push({ id:nid(), date:today(), type:"Chiqarish", title:"Statsionardan chiqarildi", text:"", doctor:p.doctor });
+    p.room = "";
+  }
+  render();
+});
+$("#q").addEventListener("input", e => { state.q = e.target.value; renderList(); });
+document.addEventListener("change", e => {
+  const el = e.target.closest("[data-chg]"); if (!el) return;
+  if (el.dataset.chg === "doc-status"){ state.doctors.find(d => d.id === el.dataset.id).status = el.value; render(); }
+});
+document.addEventListener("input", e => {
+  if (e.target.id === "hName"){ state.settings.name = e.target.value.trim() || "Shifoxona"; renderNav(); }
+});
+applyTheme(); fillLists(); render();
+</script>
+</body>
+</html>
